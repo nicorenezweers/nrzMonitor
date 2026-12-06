@@ -3,7 +3,7 @@
   "app": "nrz-monitor",
   "tagPrefix": "umbrel-",
   "package": "umbrel",
-  "releaseNotes": "1.2.0: Neue Seite Grafikkarten - Auslastung, Grafikspeicher, Temperatur, Leistung, Takt und Luefter (AMD, Intel, NVIDIA).",
+  "releaseNotes": "1.2.1: NVIDIA-Grafikkarten werden im Container erkannt (NVML vom Host, ohne nvidia-smi).",
   "manifest": {
     "tagline": "Ueberwachung wie Netdata: Host, jeder Container, DNS, Cloudflare und NetBird - live und sparsam",
     "category": "networking",

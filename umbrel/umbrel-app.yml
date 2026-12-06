@@ -2,7 +2,7 @@ manifestVersion: 1
 id: nrz-monitor
 category: networking
 name: nrzMonitor
-version: "1.2.0"
+version: "1.2.1"
 tagline: "Ueberwachung wie Netdata: Host, jeder Container, DNS, Cloudflare und NetBird - live und sparsam"
 icon: http://100.78.107.162:8390/nicorenezweers/nrzStore/raw/branch/main/nrz-monitor/icon.png
 port: 8570
@@ -11,7 +11,7 @@ description: >-
   nrzMonitor ueberwacht dein Geraet wie Netdata und Grafana - komplett in Rust,
   im nrz-Design, mit DuckDB als sparsamem Speicher.
 releaseNotes: >-
-  Neue Seite Grafikkarten: Auslastung, Grafikspeicher, Temperatur, Leistung, Takt und Lüfter (AMD, Intel, NVIDIA).
+  NVIDIA-Grafikkarten werden jetzt auch im Container erkannt (NVML vom Host, ohne nvidia-smi).
 developer: nrz
 website: http://100.78.107.162:8390/nicorenezweers/nrzMonitor
 submitter: nrz

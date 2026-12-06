@@ -19,6 +19,7 @@ pub mod docker;
 pub mod gpu;
 pub mod monitor;
 pub mod netbird;
+pub mod nvml;
 pub mod power;
 pub mod probes;
 pub mod system;

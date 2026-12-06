@@ -55,6 +55,7 @@ struct DemoState {
 enum Src {
     Sysfs { card: PathBuf, device: PathBuf, hwmon: Option<PathBuf> },
     Nvidia(u32),
+    Nvml(usize),
     Demo(Box<DemoState>),
 }
 
@@ -76,15 +77,23 @@ struct Dev {
 struct Gpu {
     devs: Vec<Dev>,
     infos: Vec<GpuInfo>,
+    nvml: Option<super::nvml::Nvml>,
 }
 
 pub fn start(core: &Core) {
-    let devs = if core.cfg.demo { demo_devs(core) } else { discover(core) };
+    let mut nvml = None;
+    let devs = if core.cfg.demo {
+        demo_devs(core)
+    } else {
+        super::nvml::make_nodes(core);
+        nvml = super::nvml::Nvml::open(core);
+        discover(core, nvml.as_ref())
+    };
     if devs.is_empty() {
         return;
     }
     let infos = devs.iter().map(|d| d.info.clone()).collect();
-    super::spawn(core, Gpu { devs, infos });
+    super::spawn(core, Gpu { devs, infos, nvml });
 }
 
 fn charts(core: &Core, id: &str, has: [bool; 6]) -> Charts {
@@ -105,10 +114,10 @@ fn hwmon_of(device: &std::path::Path) -> Option<PathBuf> {
     names.into_iter().next().map(|n| device.join("hwmon").join(n))
 }
 
-fn discover(core: &Core) -> Vec<Dev> {
+fn discover(core: &Core, nvml: Option<&super::nvml::Nvml>) -> Vec<Dev> {
     let mut devs = Vec::new();
-    let mut nvidia_smi = nvidia_list();
-    let has_smi = !nvidia_smi.is_empty();
+    let mut nvidia_smi = if nvml.is_some() { Vec::new() } else { nvidia_list() };
+    let has_smi = !nvidia_smi.is_empty() || nvml.is_some();
     let drm = core.cfg.sys.join("class/drm");
     let mut cards: Vec<String> =
         read::dir(&drm).into_iter().filter(|n| n.starts_with("card") && n[4..].chars().all(|c| c.is_ascii_digit())).collect();
@@ -131,8 +140,12 @@ fn discover(core: &Core) -> Vec<Dev> {
             .and_then(|t| t.lines().find_map(|l| l.strip_prefix("PCI_SLOT_NAME=").map(str::to_string)))
             .unwrap_or_default();
         let dev_id = read::text(device.join("device")).unwrap_or_default();
-        let name = read::text(device.join("product_name"))
-            .filter(|n| !n.is_empty())
+        let nv_model = (vendor == "NVIDIA")
+            .then(|| read::text(core.cfg.proc.join("driver/nvidia/gpus").join(pci.to_lowercase()).join("information")))
+            .flatten()
+            .and_then(|t| t.lines().find_map(|l| l.strip_prefix("Model:").map(|m| m.trim().to_string())));
+        let name = nv_model.or_else(|| read::text(device.join("product_name"))
+            .filter(|n| !n.is_empty()))
             .unwrap_or_else(|| format!("{vendor} Grafik {dev_id}").trim().to_string());
         let driver = read::link_name(&device.join("driver")).unwrap_or_default();
         let vram_total = read::int(device.join("mem_info_vram_total")).unwrap_or(0).max(0) as u64;
@@ -156,6 +169,17 @@ fn discover(core: &Core) -> Vec<Dev> {
             charts: charts(core, &id, has),
             src: Src::Sysfs { card, device, hwmon },
         });
+    }
+    if let Some(nv) = nvml {
+        for i in 0..nv.len() {
+            let c = nv.card(i);
+            let id = format!("gpu{}", devs.len());
+            devs.push(Dev {
+                charts: charts(core, &id, [true; 6]),
+                info: GpuInfo { id, name: c.name, vendor: "NVIDIA".into(), driver: format!("nvidia {}", nv.driver), pci: c.pci, vram_total: c.vram_total, power_limit: c.power_limit },
+                src: Src::Nvml(i),
+            });
+        }
     }
     for n in nvidia_smi.drain(..) {
         let id = format!("gpu{}", devs.len());
@@ -320,6 +344,13 @@ impl Collector for Gpu {
         for dev in &mut self.devs {
             let s = match &mut dev.src {
                 Src::Sysfs { card, device, hwmon } => sysfs_sample(card, device, hwmon.as_ref()),
+                Src::Nvml(i) => match &self.nvml {
+                    Some(nv) => {
+                        let r = nv.read(*i);
+                        Sample { load: r.load, mem_used: r.mem_used, mem_total: r.mem_total, temp: [r.temp, NAN, NAN], power: r.power, limit: r.limit, clock: r.clock, fan: r.fan }
+                    }
+                    None => Sample::default(),
+                },
                 Src::Nvidia(i) => smi_samples.iter().find(|(n, _)| n == i).map(|x| x.1).unwrap_or_default(),
                 Src::Demo(d) => {
                     let used = d.mem.next();

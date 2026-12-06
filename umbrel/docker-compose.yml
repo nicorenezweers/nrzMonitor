@@ -64,6 +64,11 @@ services:
       - FOWNER
       - CHOWN
       - NET_RAW
+      # MKNOD: legt /dev/nvidiactl und /dev/nvidiaN an, damit NVML (aus dem Host geladen) die
+      # NVIDIA-Karte lesen kann; device_cgroup_rules erlaubt nur diese Geraeteklasse (Major 195).
+      - MKNOD
+    device_cgroup_rules:
+      - "c 195:* rwm"
     security_opt:
       - no-new-privileges:true
       # Sonst verbietet AppArmor das Lesen von /proc fremder Prozesse.
