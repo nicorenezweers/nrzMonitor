@@ -42,6 +42,7 @@ und im Abschlussbericht nennen.
 | **3 Docker & Alarme** | `collectors/docker/**`, `alerts/**`, `api/docker.rs`, `api/alerts.rs` | `docker.rs`, `alerts.rs`, `catalog/docker.rs` | `pages/docker/**`, `pages/alerts.rs` |
 | **4 Netzwerk-Integrationen** | `collectors/{dns,cloudflare,netbird,probes}/**`, `api/dns.rs`, `api/integrations.rs` | `dns.rs`, `cloudflare.rs`, `netbird.rs`, `probes.rs`, `catalog/{dns,cloudflare,netbird,probes}.rs` | `pages/dns/**`, `pages/cloudflare.rs`, `pages/netbird.rs`, `pages/probes.rs`, `pages/integrations.rs` |
 | **MCP** | `mcp/**`, `api/mcp.rs` | `mcp.rs` | `pages/mcp.rs` |
+| **Grafikkarten** | `collectors/gpu.rs` | `gpu.rs`, `catalog/gpu.rs` | `pages/gpu.rs` |
 | **Strom** | `collectors/power.rs`, `api/power.rs` | `power.rs`, `catalog/power.rs` | `pages/power.rs` |
 | **5 Oberfläche** | – | – | `components/chart/**`, `components/widgets.rs`, `components/layout.rs`, `pages/overview.rs`, `pages/metrics.rs`, `pages/settings.rs`, `style/**` (CSS-Erzeuger, nrz-Thema), `route.rs` (Aufbau) |
 

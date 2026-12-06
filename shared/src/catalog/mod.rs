@@ -14,6 +14,7 @@ use crate::model::{ChartKind, Unit};
 pub mod cloudflare;
 pub mod dns;
 pub mod docker;
+pub mod gpu;
 pub mod monitor;
 pub mod netbird;
 pub mod power;
@@ -118,6 +119,7 @@ pub struct Section {
 pub const SECTIONS: &[Section] = &[
     Section { id: "system", title: "System" },
     Section { id: "cpu", title: "CPU" },
+    Section { id: "gpu", title: "Grafikkarten" },
     Section { id: "memory", title: "Arbeitsspeicher" },
     Section { id: "disk", title: "Datenträger" },
     Section { id: "network", title: "Netzwerk" },
@@ -149,6 +151,7 @@ pub fn all() -> impl Iterator<Item = &'static Tpl> {
     system::ALL
         .iter()
         .chain(docker::ALL)
+        .chain(gpu::ALL)
         .chain(dns::ALL)
         .chain(cloudflare::ALL)
         .chain(netbird::ALL)

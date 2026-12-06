@@ -77,6 +77,7 @@ fn page_name(r: &Route) -> String {
         Route::Network {} => "Netzwerk".into(),
         Route::Sensors {} => "Sensoren".into(),
         Route::Processes {} => "Prozesse".into(),
+        Route::Gpu {} => "Grafikkarten".into(),
         Route::Power {} => "Strom".into(),
         Route::Containers {} => "Container".into(),
         Route::Container { name } => format!("{name} · Container"),
@@ -104,6 +105,7 @@ const PAGES: &[(&str, &str, &str, &str)] = &[
     ("Netzwerk", "/system/network", "System", "network schnittstelle tcp udp"),
     ("Sensoren", "/system/sensors", "System", "temperatur lüfter spannung"),
     ("Prozesse", "/system/processes", "System", "programme process"),
+    ("Grafikkarten", "/system/gpu", "System", "gpu grafik nvidia amd vram"),
     ("Strom", "/system/power", "System", "power watt kwh kosten euro verbrauch energie"),
     ("Container", "/containers", "Container", "docker"),
     ("Apps", "/apps", "Container", "compose umbrel"),
@@ -193,6 +195,7 @@ pub fn Shell() -> Element {
                     AppNavItem { label: "Netzwerk", href: "/system/network", count: n_ifaces, active: matches!(r, Route::Network {}), icon: rsx! { icons::Network {} } }
                     AppNavItem { label: "Sensoren", href: "/system/sensors", active: matches!(r, Route::Sensors {}), icon: rsx! { icons::Thermometer {} } }
                     AppNavItem { label: "Prozesse", href: "/system/processes", active: matches!(r, Route::Processes {}), icon: rsx! { icons::ListTree {} } }
+                    AppNavItem { label: "Grafikkarten", href: "/system/gpu", active: matches!(r, Route::Gpu {}), icon: rsx! { icons::Cpu {} } }
                     AppNavItem { label: "Strom", href: "/system/power", active: matches!(r, Route::Power {}), icon: rsx! { icons::Zap {} } }
 
                     AppNavHeading { label: "Container" }

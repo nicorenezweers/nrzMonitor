@@ -11,7 +11,7 @@ mod disk;
 mod memory;
 mod net;
 mod procs;
-mod read;
+pub(crate) mod read;
 mod sensors;
 
 pub fn start(core: &Core) {

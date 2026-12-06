@@ -12,6 +12,7 @@ pub mod mcp;
 pub mod metrics;
 pub mod netbird;
 pub mod overview;
+pub mod gpu;
 pub mod power;
 pub mod probes;
 pub mod settings;

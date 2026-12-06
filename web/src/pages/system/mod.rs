@@ -1,6 +1,6 @@
 //! Seiten des Hosts: CPU, Arbeitsspeicher, Datenträger, Netzwerk, Sensoren, Prozesse.
 
-mod common;
+pub(crate) mod common;
 mod cpu;
 mod disks;
 mod memory;

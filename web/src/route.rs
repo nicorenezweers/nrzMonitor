@@ -14,6 +14,7 @@ use crate::{
         metrics::Metrics,
         netbird::Netbird,
         overview::Overview,
+        gpu::Gpu,
         power::Power,
         probes::Probes,
         settings::Settings,
@@ -48,6 +49,8 @@ pub enum Route {
         Sensors {},
         #[route("/system/processes")]
         Processes {},
+        #[route("/system/gpu")]
+        Gpu {},
         #[route("/system/power")]
         Power {},
 

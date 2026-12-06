@@ -16,6 +16,7 @@ use crate::{core::Core, frame::Frame, registry::ChartHandle, util};
 pub mod cloudflare;
 pub mod dns;
 pub mod docker;
+pub mod gpu;
 pub mod monitor;
 pub mod netbird;
 pub mod power;
@@ -32,6 +33,7 @@ pub fn start(core: &Core) {
     netbird::start(core);
     probes::start(core);
     power::start(core);
+    gpu::start(core);
 }
 
 /// Ein Takt: Zeitpunkt, verstrichene Zeit und der Rahmen für die Werte.

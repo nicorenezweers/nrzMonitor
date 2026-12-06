@@ -16,6 +16,7 @@ pub mod cloudflare;
 pub mod dns;
 pub mod mcp;
 pub mod docker;
+pub mod gpu;
 pub mod netbird;
 pub mod power;
 pub mod probes;
